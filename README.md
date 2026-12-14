@@ -1,4 +1,3 @@
-# brassholm-shift-brief
 # Brassholm Shift Brief
 
 A small, browser-based companion to Brassholm Shift for putting Windows problems into words, comparing reports, and making sense of NVIDIA Xid log entries.
@@ -191,7 +190,7 @@ Please remove personal information and sensitive system details from any logs or
 
 ## License
 
-See the [LICENSE](LICENSE) file for the terms that apply to this project.
+A license has not been selected yet.
 
 ---
 
