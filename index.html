@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare Windows snapshots and see which errors, updates and software changes were recorded near a problem. Explore Brassholm Shift with sample data.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Brassholm Shift — Windows change history</title>
+<link rel="stylesheet" href="shift.css">
+<link rel="stylesheet" href="brief.css">
+<script src="shift.js" defer></script>
+<script src="brief.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main"><a class="brand" href="#main" aria-label="Brassholm home"><svg width="29" height="28" viewBox="0 0 29 28" aria-hidden="true"><path fill-rule="evenodd" d="M4 28V0H14.5C20.5 0 24 2.6 24 6.9C24 9.5 22.6 11.4 20.6 12.2C23.9 13.1 25.8 15.3 25.8 18.8C25.8 23.9 21.8 28 15.8 28H4ZM10 14.5V6.5H14.2C16.5 6.5 17.8 7.5 17.8 9.4C17.8 11.3 16.5 14.5 14.2 14.5H10ZM10 21.7V17.5H15.2C17.6 17.5 19 18.6 19 20.6C19 22.6 17.6 21.7 15.2 21.7H10Z"/></svg>BRASSHOLM</a><a href="#tour">Product tour</a><a href="#faq">FAQ</a><a class="outline" href="#availability">Availability</a></nav></header>
+<main id="main">
+<section class="wrap hero">
+<div class="intro"><div class="tag">Brassholm Shift <span>/</span> Windows x64</div>
+<h1>It worked yesterday.<br><em>What changed?</em></h1>
+<p>Find the updates, app errors and driver changes recorded around a PC problem. Compare snapshots without sending your history to us.</p>
+<a class="button" href="#brief">Build a free support brief <span aria-hidden="true">↓</span></a><a href="#tour" class="quiet">See the desktop app</a>
+</div>
+<div class="instrument" aria-label="Fictional incident walkthrough">
+<div class="line"><span class="tag">Incident replay</span><span class="pill">Sample data</span></div>
+<h2>Why did my PC restart?</h2>
+<div class="plot" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="line axis" aria-hidden="true"><span>09:45</span><span>15:45</span><span>21:45</span></div>
+<div class="story" role="group" aria-label="Select a record to see what it tells you">
+<button data-story="0" aria-pressed="false">10:00 <b>App error</b></button><button data-story="1" aria-pressed="false">12:00 <b>Display recovery</b></button><button data-story="2" aria-pressed="true">15:45 <b>Restart</b></button>
+</div>
+<p id="finding" aria-live="polite">Windows detected an unclean shutdown. The last scan was at 18:00, so the dashed hours after it are unknown.</p>
+</div>
+</section>
+<section id="brief" class="wrap" aria-labelledby="brief-title">
+<div class="tag">Shift Brief / Free browser tool</div>
+<h2 id="brief-title">Ask for help without posting your logs.</h2>
+<p>Build a concise ticket for a support team or a forum. Inputs stay in this tab. No sign-in, upload or AI request. Review the exact text before you share it.</p>
+<noscript>Enable JavaScript to build a brief locally.</noscript>
+<div class="modes" role="group" aria-label="Brief type"><button data-mode="pc" aria-pressed="true">My PC</button><button data-mode="team" aria-pressed="false">Compare PCs</button><button data-mode="gpu" aria-pressed="false">GPU logs</button></div>
+<div class="workspace"><div class="entry">
+<div id="pc-panel">
+<h3>What went wrong?</h3><p class="micro">Use your own observations. No desktop app required.</p>
+<label for="symptom">Symptom</label><select id="symptom"><option value="">Choose a symptom</option><option>Blue screen</option><option>Unexpected restart</option><option>Black screen or display freeze</option><option>Application crash</option><option>Slow performance</option><option>Failed Windows update</option></select>
+<label for="recent">What changed beforehand?</label><select id="recent"><option>Not sure</option><option>Windows update</option><option>Graphics driver update</option><option>New or updated software</option><option>New hardware</option><option>No known change</option></select>
+<label for="repeat">How often?</label><select id="repeat"><option>Unknown</option><option>Once</option><option>Several times</option><option>Every boot</option><option>Only during a specific workload</option></select>
+<label for="code">Windows stop code (optional)</label><input id="code" placeholder="For example, 0x116" autocomplete="off" maxlength="10" spellcheck="false">
+</div>
+<div id="team-panel" hidden><h3>Compare Windows reports</h3><p class="micro">In Shift 2.4, use Share report → Save brief on each PC. Choose up to 50 .shiftbrief files covering comparable periods. No raw history files.</p>
+<label for="files">Select local briefs</label><input id="files" type="file" accept=".shiftbrief" multiple>
+<p class="notice">Rows follow selection order. Use one report per PC. Host identities and dates are excluded, so duplicates and time alignment cannot be verified.</p>
+</div>
+<div id="gpu-panel" hidden><h3>Summarize NVIDIA Xid records</h3><p class="micro">Paste Linux kernel log lines containing NVRM: Xid. Only numeric codes and counts appear in the brief. Avoid pasting sensitive data.</p>
+<label for="logs">Log excerpt · up to 200,000 characters</label><textarea id="logs" rows="6" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="NVRM: Xid (PCI:0000:01:00): 79, …"></textarea>
+<p class="notice">One code per matching line. Repeated lines count separately. This is not live monitoring, a GPU count or a root-cause diagnosis.</p></div>
+<div class="actions"><button id="generate" class="primary">Build brief</button><button id="example">Try example</button><button id="wipe">Clear</button></div>
+<p class="notice" id="progress" role="status"></p></div>
+<div class="output"><div class="label" id="origin">Preview / Nothing shared</div><h3>What the recipient sees</h3>
+<pre id="preview" tabindex="0" aria-label="Support brief preview">Choose a symptom or try an example to see the exact text here.</pre>
+<div class="actions"><button id="copy-brief" class="primary" disabled>Copy brief</button><button id="save-brief" disabled>Save .txt</button></div>
+<small>Only the preview is copied or saved. Files are plain text. Your clipboard may sync. Clear removes inputs and results from this page.</small><p id="feedback" role="status"></p></div></div>
+<div id="comparison" hidden tabindex="0" role="region" aria-label="Report comparison table"></div>
+</section>
+<section id="tour"><div class="wrap">
+<div class="tag">01 &nbsp;/&nbsp; Product tour</div><h2>Start with a time, not a theory.</h2>
+<div class="tour-grid">
+<div class="steps" role="group" aria-label="Product screenshots">
+<button data-view="overview" aria-pressed="false"><span>01</span><strong>Save a baseline</strong><small>Pin a working setup. Compare it with a later snapshot after a driver update or installation.</small></button>
+<button data-view="investigate" aria-pressed="true"><span>02</span><strong>Investigate a symptom</strong><small>Pick a time and examine records up to three days either side. See when the logs leave gaps.</small></button>
+<button data-view="timeline" aria-pressed="false"><span>03</span><strong>Check the sequence</strong><small>Read event times alongside software differences. Shift knows when a change was first observed, not exactly when it happened.</small></button>
+</div>
+<button id="enlarge" aria-label="Enlarge product screenshot"><img id="screen" src="Shift-investigate.png" width="1160" height="980" alt="Investigate view showing four earlier events and one restart with partial coverage"><span>View full size ↗</span></button>
+</div></div></section>
+<section id="privacy" class="wrap"><div class="tag">02 &nbsp;/&nbsp; Privacy</div><h2>Keep your PC history on your PC.</h2>
+<div class="columns"><article><h3>Local by default</h3><p>No Shift account or analytics. New snapshots and pin names use Windows account encryption. Older JSON files remain readable and unencrypted. File names reveal scan times.</p></article>
+<article><h3>You control collection</h3><p>Take snapshots manually or enable a daily scan while Shift is open. App fault names are looked up only on request. Manage saved files in the history folder.</p></article>
+<article><h3>Review before sharing</h3><p>Export a counts-only PNG or edit a Markdown report. Redaction can miss details. Exports are not encrypted, and the Windows clipboard can sync across devices.</p></article></div>
+</section>
+<section class="wrap faq" id="faq"><div><div class="tag">03 &nbsp;/&nbsp; FAQ</div><h2>Before you start.</h2></div><div>
+<details><summary>What can I see on my first scan?</summary><p>Up to seven calendar days of selected Windows events, including unexpected restarts and update failures. Results depend on available logs. Comparing software requires two snapshots.</p></details>
+<details><summary>Can Shift fix my PC?</summary><p>No. Shift helps you collect evidence. It doesn't tune Windows, install drivers, roll back updates or prove that one event caused another.</p></details>
+<details><summary>Can I move history to another computer?</summary><p>Don't rely on it. Protected files are tied to your Windows profile. Export a reviewed report before replacing your PC or resetting Windows.</p></details>
+<details><summary>What does the app require?</summary><p>The current candidate targets Windows 11 x64. It includes its .NET runtime. Some Windows logs and registry entries may be unavailable under your account.</p></details>
+</div></section>
+<section id="availability"><div class="wrap"><div class="tag">Brassholm Shift &nbsp;/&nbsp; Release candidate</div><h2>Private preview.</h2><p>The Windows app is in testing. No purchases, public downloads or subscriptions are available here.</p><a class="button" href="#tour">Return to the tour ↑</a></div></section>
+</main>
+<footer class="wrap line"><span>© 2026 Brassholm</span><a href="#privacy">Privacy</a><a href="#main">Back to top ↑</a></footer>
+<dialog aria-label="Full product screenshot"><form method="dialog"><button type="button" id="close">Close preview ×</button></form><img id="large" alt=""></dialog>
+</body></html>
