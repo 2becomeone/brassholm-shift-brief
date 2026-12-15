@@ -1,6 +1,6 @@
 # Brassholm Shift Brief
 
-A small, browser-based companion to Brassholm Shift for putting Windows problems into words, comparing reports, and making sense of NVIDIA Xid log entries.
+A small, browser-based companion to Brassholm Shift for putting Windows problems into words, comparing reports, summarizing NVIDIA Xid log entries, and testing a technician diagnostic-handoff workflow.
 
 **[Open the browser tool](https://2becomeone.github.io/brassholm-shift-brief/)**
 
@@ -14,7 +14,7 @@ You might have a Windows stop code, a series of unexpected restarts, a display d
 
 Brassholm Shift Brief is meant to make that process a little easier.
 
-It gives you a place to put together a readable support brief, compare previously exported reports, or summarize NVIDIA Xid entries without having to send your logs to an online service.
+It gives you a place to put together a readable support brief, compare previously exported reports, summarize NVIDIA Xid entries, or test a technician diagnostic handoff without having to send your logs to an online service.
 
 The idea is simple: collect the information that matters, make it easier to understand, and let you decide what gets shared.
 
@@ -30,6 +30,18 @@ Describe what's happening with your PC using a few basic details:
 - Include a Windows stop code if you have one.
 
 The tool turns those details into a short support request that you can review before sharing.
+
+### Technician diagnostic handoff prototype
+
+The Technician intake mode creates a concise pre-intake diagnostic handoff for a repair technician. It records the reported problem, timing, frequency, customer impact, backup status, priorities, troubleshooting already attempted, and evidence notes, then suggests careful first questions.
+
+Technicians can link directly to the mode with:
+
+<https://2becomeone.github.io/brassholm-shift-brief/?mode=intake#brief>
+
+This is a validation prototype only. It is not a CRM, legal consent form, customer portal, secure upload, case-management system, or diagnosis. It has no accounts, branded intake links, saved cases, or cloud submission. Never enter passwords, PINs, BitLocker recovery keys, license keys, payment details, full memory dumps, or unnecessary personal information.
+
+Technician feedback is welcome in the repository issue tracker, especially about whether this format saves time compared with existing intake workflows.
 
 ### Compare PC reports
 
@@ -78,7 +90,7 @@ A few things to keep in mind:
 - The tool does not automatically post anything to a forum or support service.
 - Your browser or operating system may have its own clipboard synchronization features.
 
-You remain responsible for checking a brief before sharing it. Avoid including passwords, personal information, or other sensitive details in log excerpts.
+You remain responsible for checking a brief before sharing it. Avoid including passwords, PINs, recovery keys, license keys, payment details, personal information, or other sensitive details in briefs or log excerpts.
 
 ## Getting started
 
@@ -155,7 +167,7 @@ The browser version is intentionally lightweight.
 | File | Purpose |
 |---|---|
 | `index.html` | Main application and interface |
-| `brief.js` | Support brief generation and Xid parsing |
+| `brief.js` | Support brief, diagnostic handoff, comparison, and Xid parsing |
 | `brief.css` | Brief interface styling |
 | `shift.js` | Interactive product tour |
 | `shift.css` | Main page styling |

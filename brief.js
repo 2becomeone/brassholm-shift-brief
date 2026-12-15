@@ -29,7 +29,8 @@
     reset();
     sample = false;
     for (const node of document.querySelectorAll('#brief select')) node.selectedIndex = 0;
-    for (const id of ['logs','code','files']) el(id).value = '';
+    for (const node of document.querySelectorAll('#brief input:not([type="file"]), #brief textarea')) node.value = '';
+    el('files').value = '';
   }
   for (const button of modes) button.addEventListener('click', () => {
     if (mode === button.dataset.mode) return;
@@ -73,6 +74,78 @@
     if (!matched) throw Error('No supported Xid lines. Try the example to check the expected format.');
     const rows = [...codes].sort((a,b) => b[1]-a[1] || a[0]-b[0]);
     return ['GPU incident / NVIDIA Xid excerpt', '', `${matched} matching lines; ${codes.size} distinct codes.`, `${candidates-matched} Xid-like lines not parsed.`, ...rows.map(([n,count]) => `Xid ${n}: ${count}`), '', 'Repeated lines count separately. No device identities, time range or unique GPU count. These codes alone do not establish cause.', 'Next: compare recurrence against node maintenance and workload changes using the original logs.'];
+  }
+  function intakeBrief() {
+    const symptom = el('intake-symptom').value;
+    if (!symptom) throw Error('Choose the reported problem to begin.');
+    const raw = el('intake-code').value.trim();
+    if (raw && !/^0x[0-9a-f]{1,8}$/i.test(raw)) throw Error('Use a hex stop code such as 0x116, or leave the stop/error field empty.');
+    const code = raw ? `0x${raw.slice(2).padStart(8,'0').toUpperCase()}` : 'Not recorded';
+    const compact = value => value.replace(/\s+/g,' ').trim();
+    const optional = (id, empty='Not provided') => compact(el(id).value) || empty;
+    const model = compact(el('intake-model').value);
+    const notes = el('intake-notes').value.split(/\r\n?|\n/).map(compact).filter(Boolean).slice(0,8).join(' ') || 'None recorded';
+    const followUps = {
+      'Blue screen': [
+        'Confirm the exact bug-check code and whether small or kernel memory dumps are available.',
+        'Compare the first crash against Windows, driver and hardware changes before assigning cause.',
+        'Check power, thermal and memory evidence only after the crash pattern is documented.'
+      ],
+      'Unexpected restart': [
+        'Distinguish a bug-check, power loss, forced shutdown and unexpected power-off before choosing a path.',
+        'Review Kernel-Power, shutdown and application-error timing around the first recurrence.',
+        'Ask whether it happens on battery, external power, sleep, gaming or idle workloads.'
+      ],
+      'Black screen or display freeze': [
+        'Establish whether the system remains responsive through keyboard indicators, audio or remote access.',
+        'Compare display-driver changes and recovery events before treating it as a hardware failure.',
+        'Check external display, cable and input-source behavior if the device remains otherwise responsive.'
+      ],
+      'Application crash': [
+        'Record the application version, faulting module, exception code and exact reproduction steps.',
+        'Compare the first crash against application, Windows and driver updates.',
+        'Determine whether the crash follows one document, one workload or every launch.'
+      ],
+      'Slow performance': [
+        'Define when the slowdown occurs instead of relying on a general performance complaint.',
+        'Collect baseline CPU, memory, disk and startup observations before changing the system.',
+        'Compare new software, startup items, update timing and storage health evidence.'
+      ],
+      'Failed Windows update': [
+        'Record the exact update name or KB, error code and installation stage where it fails.',
+        'Check available disk space, servicing status and repeated failure timing before retrying.',
+        'Document whether the customer has a backup before considering repair installation or rollback.'
+      ],
+      'No boot or power problem': [
+        'Separate no power, power without display, firmware boot failure and Windows sign-in failure.',
+        'Record recent hardware movement, power events, peripheral changes and any audible indicators.',
+        'Confirm backup status and recovery-media access before invasive troubleshooting.'
+      ],
+      'Other or unclear': [
+        'Write down exactly what the customer observed rather than interpreting it immediately.',
+        'Establish the first known occurrence, frequency and any coinciding change.',
+        'Decide what evidence would confirm or eliminate the simplest explanations first.'
+      ]
+    }[symptom];
+    return [
+      'Technician diagnostic handoff', '',
+      `Technician/shop: ${optional('intake-shop')}`,
+      `Customer/ticket: ${optional('intake-customer')}`,
+      `Device: ${el('intake-device').value}; ${el('intake-os').value}${model ? `; ${model}` : ''}`,
+      `Reported problem: ${symptom}`,
+      `Started: ${el('intake-started').value}`,
+      `Frequency: ${el('intake-frequency').value}`,
+      `Customer impact: ${el('intake-impact').value}`,
+      `Recent known change: ${el('intake-recent').value}`,
+      `Stop/error code: ${code}`,
+      `Backup status: ${el('intake-backup').value}`,
+      `Customer priority: ${el('intake-priority').value}`,
+      `Already tried: ${optional('intake-attempted','None recorded')}`,
+      `Evidence notes: ${notes}`, '',
+      'Self-reported intake — verify symptoms, logs, backups, authorization and scope before diagnosis or repair. This is not a consent form or diagnosis. Do not add passwords, PINs, recovery keys, license keys or payment details.', '',
+      'Suggested first questions:',
+      ...followUps.map(question => `- ${question}`)
+    ];
   }
   async function parseFile(file) {
     if (!/\.shiftbrief$/i.test(file.name) || file.size > 2048) throw Error('Expected a Shift Brief file of at most 2 KiB.');
@@ -123,7 +196,11 @@
         }
         lines = teamBrief(rows);
         fictional = sample || rows[0].sample;
-      } else lines = mode === 'pc' ? pcBrief() : gpuBrief();
+      } else {
+        if (mode === 'pc') lines = pcBrief();
+        else if (mode === 'gpu') lines = gpuBrief();
+        else lines = intakeBrief();
+      }
       output = [...(fictional ? ['SAMPLE DATA — fictional example',''] : []), ...lines, '', 'Prepared with Brassholm Shift Brief'].join('\n');
       el('preview').textContent = output;
       el('origin').textContent = fictional ? 'Example / Fictional data' : 'Local preview / Review before sharing';
@@ -138,6 +215,23 @@
     if (mode === 'pc') {
       el('symptom').selectedIndex = 1; el('recent').selectedIndex = 2; el('repeat').selectedIndex = 2; el('code').value = '0x116';
     } else if (mode === 'gpu') el('logs').value = gpuExample;
+    else if (mode === 'intake') {
+      el('intake-shop').value = 'Example Bench';
+      el('intake-customer').value = 'Ticket T-104';
+      el('intake-device').value = 'Windows laptop';
+      el('intake-model').value = 'ExampleBook 14';
+      el('intake-os').value = 'Windows 11';
+      el('intake-symptom').value = 'Unexpected restart';
+      el('intake-started').value = 'After an update or driver change';
+      el('intake-frequency').value = 'Several times';
+      el('intake-impact').value = 'Losing work or time';
+      el('intake-recent').value = 'Windows update';
+      el('intake-backup').value = 'Customer is unsure';
+      el('intake-priority').value = 'Preserve files first';
+      el('intake-code').value = '0x9F';
+      el('intake-attempted').value = 'Restarted and installed pending updates';
+      el('intake-notes').value = 'Customer reports restarts during a game. No new hardware. This is fictional example text.';
+    }
     build();
   });
   el('generate').addEventListener('click',build);
@@ -164,5 +258,8 @@
     a.download = 'shift-brief.txt'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   });
+  const requested = new URLSearchParams(location.search).get('mode');
+  const requestedMode = modes.find(button => button.dataset.mode === requested);
+  if (requestedMode) requestedMode.click();
   window.addEventListener('pagehide', wipe);
 })();
